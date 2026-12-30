@@ -37,8 +37,13 @@ export function FeatureClip({
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !src) return;
-    if (playing) video.play().catch((error: Error) => setPaused(error.name === 'NotAllowedError'));
-    else video.pause();
+    if (!playing) {
+      video.pause();
+      return;
+    }
+    video.play().catch((error: Error) => {
+      if (error.name === 'NotAllowedError') setPaused(true);
+    });
   }, [playing, src]);
 
   return (
